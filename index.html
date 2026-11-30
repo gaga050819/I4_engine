@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="uk" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Бензиновий двигун I4 — Кімната керування</title>
+<script src="js/icons.js"></script>
+<script src="js/i18n.js"></script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top-bar">
+  <div class="brand">
+    <span id="title-gear" class="title-gear" data-icon="gear"></span>
+    <div class="brand-text">
+      <span class="brand-main" data-i18n="brandMain">БЕНЗИНОВИЙ I4</span>
+      <span class="brand-sub" data-i18n="brandSub">ДИНОСТЕНД ТА ПУЛЬТ</span>
+    </div>
+  </div>
+  <div class="top-right">
+    <div id="level-block" class="stat-block">
+      <span class="stat-label" data-i18n="levelLabel">РІВЕНЬ</span>
+      <span id="level-num" class="stat-num">1</span>
+      <div class="xp-bar"><div id="xp-fill" class="xp-fill"></div></div>
+      <span id="xp-label" class="xp-label">0 / 100 XP</span>
+    </div>
+    <div id="coins-block" class="stat-block coins-block">
+      <span class="stat-label" data-i18n="coinsLabel">МОНЕТИ</span>
+      <span id="coins-num" class="stat-num">0</span>
+      <span id="passive-income-label" class="passive-income"></span>
+    </div>
+    <button id="btn-sound" class="icon-btn" title="Увімкнути / вимкнути звук">
+      <span id="sound-icon" data-icon="volumeOn"></span>
+      <span id="sound-label">ЗВУК</span>
+    </button>
+    <button id="btn-theme" class="icon-btn" title="Перемкнути тему">
+      <span id="theme-icon" data-icon="sun"></span>
+      <span id="theme-label">СВІТЛА</span>
+    </button>
+    <button id="btn-lang" class="icon-btn" title="Switch language / Змінити мову">
+      <span data-icon="lang"></span>
+      <span id="lang-label">УКР</span>
+    </button>
+  </div>
+</header>
+
+<main class="main-grid">
+  <section class="panel canvas-panel">
+    <div id="canvas-wrap" class="canvas-wrap">
+      <canvas id="mainCanvas"></canvas>
+      <div id="canvas-tooltip" class="canvas-tooltip hidden">
+        <div class="canvas-tooltip-title"></div>
+        <div class="canvas-tooltip-sub"></div>
+      </div>
+    </div>
+  </section>
+
+  <aside class="panel controls-panel">
+    <div class="contract-banner">
+      <span id="contract-num-badge" class="contract-badge">КОНТРАКТ #1</span>
+      <div id="contract-title" class="contract-title"></div>
+      <div id="contract-desc" class="contract-desc"></div>
+      <div class="contract-prog-wrap">
+        <div class="contract-progbar-bg">
+          <div id="contract-progbar" class="contract-progbar"></div>
+        </div>
+        <span id="contract-progtext" class="contract-progtext">0%</span>
+      </div>
+    </div>
+
+    <div class="controls-scroll">
+      <div class="ctrl-section">
+        <div class="section-head" data-i18n="engineMode">РЕЖИМ РОБОТИ</div>
+        <div class="mode-row">
+          <button id="btn-idle" class="mode-btn"><span class="mode-icon" data-icon="play"></span> <span data-i18n="modeIdle">ХОЛОСТ.</span> <kbd>I</kbd></button>
+          <button id="btn-cruise" class="mode-btn"><span class="mode-icon" data-icon="cruise"></span> <span data-i18n="modeCruise">КРЕЙСЕР</span> <kbd>C</kbd></button>
+          <button id="btn-sport" class="mode-btn"><span class="mode-icon" data-icon="flame"></span> <span data-i18n="modeSport">ФОРСАЖ</span> <kbd>V</kbd></button>
+          <button id="btn-estop" class="mode-btn estop"><span class="mode-icon" data-icon="power"></span> <span data-i18n="modeEstop">СТОП</span> <kbd>X</kbd></button>
+          <button id="btn-pause" class="mode-btn pause-btn"><span class="mode-icon" data-icon="pause"></span> <span data-i18n="modePause">ПАУЗА</span> <kbd>P</kbd></button>
+        </div>
+      </div>
+
+      <div class="ctrl-section">
+        <div class="section-head" data-i18n="grpSystems">ЖИВЛЕННЯ І ОХОЛ.</div>
+        <div class="slider-row">
+          <label class="slider-label" data-i18n="lblMix">ПАЛИВНА СУМІШ</label>
+          <div class="slider-wrap">
+            <button id="mix-m" class="adj-btn">−</button>
+            <div class="range-track"><div id="sf-mix" class="range-fill"></div><input id="sl-mix" type="range" min="0" max="100" value="50"></div>
+            <button id="mix-p" class="adj-btn">+</button>
+            <span id="val-mix" class="slider-val">50%</span>
+          </div>
+        </div>
+        <div class="slider-row">
+          <label class="slider-label" data-i18n="lblCooling">ОХОЛОДЖЕННЯ</label>
+          <div class="slider-wrap">
+            <button id="cool-m" class="adj-btn">−</button>
+            <div class="range-track"><div id="sf-cool" class="range-fill"></div><input id="sl-cool" type="range" min="0" max="100" value="40"></div>
+            <button id="cool-p" class="adj-btn">+</button>
+            <span id="val-cool" class="slider-val">40%</span>
+          </div>
+          <button id="auto-btn" class="auto-btn">АВТО ВИМК</button>
+        </div>
+        <div class="slider-row">
+          <label class="slider-label" data-i18n="lblIgnition">ЗАПАЛЮВАННЯ</label>
+          <div class="ign-row">
+            <button id="ign-btn" class="ign-btn"><span id="ign-icon" data-icon="power"></span> ПУСК / ЗАПАЛ.</button>
+            <span id="val-ign" class="ign-val">ВИМК</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="ctrl-section">
+        <div class="section-head" data-i18n="grpThrottle">ДРОСЕЛЬ І СТЕНД</div>
+        <div class="slider-row">
+          <label class="slider-label" data-i18n="lblThrottle">ДРОСЕЛЬ (ГАЗ)</label>
+          <div class="slider-wrap">
+            <button id="throttle-m" class="adj-btn">−</button>
+            <div class="range-track"><div id="sf-throttle" class="range-fill"></div><input id="sl-throttle" type="range" min="0" max="100" value="0"></div>
+            <button id="throttle-p" class="adj-btn">+</button>
+            <span id="val-throttle" class="slider-val">0%</span>
+          </div>
+        </div>
+        <div class="slider-row">
+          <label class="slider-label" data-i18n="lblLoad">НАВАНТАЖЕННЯ</label>
+          <div class="slider-wrap">
+            <button id="load-m" class="adj-btn">−</button>
+            <div class="range-track"><div id="sf-load" class="range-fill"></div><input id="sl-load" type="range" min="0" max="250" value="50"></div>
+            <button id="load-p" class="adj-btn">+</button>
+            <span id="val-load" class="slider-val">50%</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="ctrl-section">
+        <div class="section-head" data-i18n="grpInstruments">ПРИЛАДИ</div>
+        <div class="gauge-row">
+          <canvas id="g-boost" class="gauge-canvas" width="130" height="130"></canvas>
+          <canvas id="g-rpm" class="gauge-canvas" width="130" height="130"></canvas>
+          <canvas id="g-power" class="gauge-canvas" width="130" height="130"></canvas>
+        </div>
+        <div class="sparkline-wrap">
+          <canvas id="power-spark" class="sparkline-canvas" width="400" height="52"></canvas>
+        </div>
+      </div>
+
+      <div class="ctrl-section">
+        <div class="section-head" data-i18n="engineTemp">ТЕМПЕРАТУРА ДВИГУНА</div>
+        <div class="temp-bar-wrap">
+          <div class="temp-val-row">
+            <span id="temp-val" class="temp-val">20 °C</span>
+          </div>
+          <div class="temp-bar">
+            <div id="temp-fill" class="temp-fill"></div>
+            <div id="temp-safe-mark" class="temp-mark safe" title="Робоча температура: 90°C"></div>
+            <div id="temp-danger-mark" class="temp-mark danger" title="Поріг перегріву"></div>
+          </div>
+          <div id="temp-ticks" class="temp-ticks">
+            <span>0°C</span><span>50°C</span><span>90°C</span><span>136°C</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="ctrl-section">
+        <div class="section-head" data-i18n="grpState">СТАН ДВИГУНА</div>
+        <div class="state-block">
+          <span id="state-dot" class="state-dot cold"></span>
+          <div class="state-info">
+            <span id="state-name" class="state-name">OFF</span>
+            <span id="state-desc" class="state-desc"></span>
+          </div>
+        </div>
+        <div class="state-params">
+          <div class="sp"><span class="sp-label" data-i18n="statTemp">ТЕМП</span><span id="st-temp" class="sp-val">20°C</span></div>
+          <div class="sp"><span class="sp-label" data-i18n="statPower">ПОТУЖН.</span><span id="st-power" class="sp-val">0 кВт</span></div>
+          <div class="sp"><span class="sp-label" data-i18n="statTorque">МОМЕНТ</span><span id="st-torque" class="sp-val">0 Нм</span></div>
+          <div class="sp"><span class="sp-label" data-i18n="statAfr">СУМІШ</span><span id="st-afr" class="sp-val">14.7</span></div>
+        </div>
+        <div id="warn-line" class="warn-text"></div>
+      </div>
+
+      <div class="ctrl-section">
+        <div class="section-head" data-i18n="grpTools">ІНСТРУМЕНТИ</div>
+        <div class="tools-grid">
+          <button id="btn-guide" class="tool-btn"><span data-icon="help"></span> <span data-i18n="btnGuide">Довідник</span></button>
+          <button id="btn-goals" class="tool-btn"><span data-icon="flag"></span> <span data-i18n="btnGoals">Контракти</span></button>
+          <button id="btn-index" class="tool-btn"><span data-icon="clipboard"></span> <span data-i18n="btnIndex">Індекс</span></button>
+          <button id="btn-upgrades" class="tool-btn"><span data-icon="arrowUp"></span> <span data-i18n="btnUpgrades">Тюнінг</span> <span id="upgrade-badge" class="upgrade-badge hidden">!</span></button>
+          <button id="btn-shop" class="tool-btn"><span data-icon="cart"></span> <span data-i18n="btnShop">Крамниця</span></button>
+          <button id="btn-cash" class="tool-btn cash-btn"><span data-icon="coin"></span> <span data-i18n="btnCash">У монети</span> <span id="cash-preview" class="cash-preview"></span></button>
+          <button id="btn-reset" class="tool-btn reset-btn"><span data-icon="refresh"></span> <span data-i18n="btnReset">Скинути прогрес</span></button>
+        </div>
+        <button id="btn-repair" class="repair-btn hidden"><span data-icon="wrench"></span> <span>РЕМОНТ</span></button>
+      </div>
+    </div>
+  </aside>
+</main>
+
+<div id="toast" class="toast hidden"></div>
+
+<div id="overlay" class="overlay hidden">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="modal-title" class="modal-title"></h2>
+      <button id="modal-close" class="modal-close-btn" data-icon="close"></button>
+    </div>
+    <div id="modal-body" class="modal-body"></div>
+  </div>
+</div>
+
+<script src="js/engine.js"></script>
+<script src="js/contracts.js"></script>
+<script src="js/render.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
